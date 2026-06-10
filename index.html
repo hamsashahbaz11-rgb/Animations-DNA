@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Architecture of Life - Monumental Journey</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #010305;
+            color: white;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            /* Total height for a ~1 minute scroll journey */
+            height: 1200vh;
+        }
+
+        section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 10%;
+            pointer-events: none;
+            position: absolute;
+            width: 80%;
+        }
+
+        /* Spacing the narrative across the 1200vh depth */
+        #section1 { top: 0vh; justify-content: flex-start; }
+        #section2 { top: 300vh; justify-content: flex-end; }
+        #section3 { top: 650vh; justify-content: flex-start; }
+        #section4 { top: 1000vh; justify-content: flex-end; }
+
+        .section-content {
+            max-width: 450px;
+            opacity: 0;
+            transform: translateY(80px);
+            background: rgba(2, 6, 12, 0.6);
+            padding: 3rem;
+            border-radius: 30px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin: 0.5rem 0 1.5rem 0;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #00ffcc 0%, #0099ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 0;
+        }
+
+        .engineering-label {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.65rem;
+            color: rgba(0, 255, 204, 0.4);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .scroll-hint {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6em;
+            color: rgba(255, 255, 255, 0.2);
+            z-index: 3;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.2; transform: translate(-50%, 0); }
+            50% { opacity: 0.5; transform: translate(-50%, -5px); }
+        }
+
+        @media (max-width: 1024px) {
+            section { width: 90%; padding: 0 5%; }
+            #section1, #section2, #section3, #section4 { justify-content: center !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <div id="content">
+        <section id="section1">
+            <div class="section-content">
+                <span class="engineering-label">SYS_INIT // CANOPY_GEN</span>
+                <h1>The Sky Shield</h1>
+                <p>Welcome to the first layer of the network. A sprawling geometric dome designed to filter celestial energy. Every point of light is a data node in a global breathing system.</p>
+            </div>
+        </section>
+
+        <section id="section2">
+            <div class="section-content">
+                <span class="engineering-label">DEPTH_SCAN // ROOT_NET</span>
+                <h1>The Deep Anchor</h1>
+                <p>Engineering stability requires reaching into the silence. These twisting structures act as high-bandwidth conduits for ancient knowledge, buried deep within the core.</p>
+            </div>
+        </section>
+
+        <section id="section3">
+            <div class="section-content">
+                <span class="engineering-label">CORE_CODE // HELIX_ARCH</span>
+                <h1>The Blueprint</h1>
+                <p>The code of life is a masterclass in spatial efficiency. A double-helix architecture that stores infinite complexity within a fraction of a nanometer. Pure engineering magic.</p>
+            </div>
+        </section>
+
+        <section id="section4">
+            <div class="section-content">
+                <span class="engineering-label">UNI_SYNC // FLOW_STATE</span>
+                <h1>The Great Flow</h1>
+                <p>Everything converges. The canopy, the roots, and the code become a single kinetic river. A state of pure energy where the individual becomes the infinite.</p>
+            </div>
+        </section>
+    </div>
+
+    <div class="scroll-hint">Engage Scroll</div>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Shader Scripts -->
+    <script id="vertexShader" type="x-shader/x-vertex">
+        attribute vec3 aPositionShape1;
+        attribute vec3 aPositionShape2;
+        attribute vec3 aPositionShape3;
+        attribute vec3 aPositionShape4;
+        attribute float aIsStardust;
+        
+        uniform float uProgress1;
+        uniform float uProgress2;
+        uniform float uProgress3;
+        uniform float uTime;
+        uniform vec2 uMouse;
+        uniform float uPixelRatio;
+        uniform float uScrollVelocity;
+
+        varying vec3 vColor;
+        varying float vAlpha;
+        varying float vIsStardust;
+
+        void main() {
+            vIsStardust = aIsStardust;
+            
+            vec3 pos;
+            if (aIsStardust > 0.5) {
+                // Stardust stays static but reacts to time
+                pos = position;
+                pos.x += sin(uTime * 0.2 + position.z) * 0.5;
+                pos.y += cos(uTime * 0.2 + position.x) * 0.5;
+            } else {
+                // Main particles morph
+                pos = mix(aPositionShape1, aPositionShape2, uProgress1);
+                pos = mix(pos, aPositionShape3, uProgress2);
+                pos = mix(pos, aPositionShape4, uProgress3);
+
+                // Breathing noise
+                float noise = sin(uTime * 0.5 + pos.x * 1.2) * 0.1;
+                pos += noise;
+            }
+
+            // Mouse interaction
+            pos.x += uMouse.x * (aIsStardust > 0.5 ? 0.2 : 0.5);
+            pos.y += uMouse.y * (aIsStardust > 0.5 ? 0.2 : 0.5);
+
+            // Motion blur effect based on scroll velocity
+            // We elongate the point if scrolling fast
+            pos.y -= uScrollVelocity * 0.05 * (1.0 - aIsStardust);
+
+            vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+            
+            // Scaled size for monumentality
+            float baseSize = (aIsStardust > 0.5) ? 15.0 : 50.0;
+            gl_PointSize = (baseSize * uPixelRatio) * (1.0 / -mvPosition.z);
+            gl_Position = projectionMatrix * mvPosition;
+
+            // Coloring
+            vec3 color1 = vec3(0.0, 1.0, 0.8); // Mint
+            vec3 color2 = vec3(0.0, 0.4, 1.0); // Azure
+            vec3 color3 = vec3(0.8, 0.0, 1.0); // Neon Purple
+            vec3 color4 = vec3(0.0, 1.0, 0.5); // Spring Green
+
+            vec3 mainColor = mix(color1, color2, uProgress1);
+            mainColor = mix(mainColor, color3, uProgress2);
+            mainColor = mix(mainColor, color4, uProgress3);
+            
+            vColor = (aIsStardust > 0.5) ? vec3(0.4, 0.6, 1.0) : mainColor;
+            vAlpha = (aIsStardust > 0.5) ? 0.3 : smoothstep(-25.0, -1.0, mvPosition.z);
+        }
+    </script>
+
+    <script id="fragmentShader" type="x-shader/x-fragment">
+        varying vec3 vColor;
+        varying float vAlpha;
+        varying float vIsStardust;
+
+        void main() {
+            float dist = distance(gl_PointCoord, vec2(0.5));
+            if (dist > 0.5) discard;
+            
+            float glow = 1.0 - (dist * 2.0);
+            glow = pow(glow, vIsStardust > 0.5 ? 1.0 : 2.5);
+            
+            gl_FragColor = vec4(vColor, glow * vAlpha);
+        }
+    </script>
+
+    <script>
+        class MonumentalJourney {
+            constructor() {
+                this.container = document.getElementById('canvas-container');
+                this.particleCount = 65000;
+                this.stardustCount = 12000;
+                this.mouse = new THREE.Vector2(0, 0);
+                this.targetMouse = new THREE.Vector2(0, 0);
+                this.scrollSpeed = 0;
+                this.lastScrollY = 0;
+                
+                this.initScene();
+                this.initParticles();
+                this.initScroll();
+                this.initEvents();
+                this.animate();
+            }
+
+            initScene() {
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.z = 8;
+
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.container.appendChild(this.renderer.domElement);
+            }
+
+            // --- High Density Geometry Generators ---
+
+            generateCanopy() {
+                const arr = new Float32Array(this.particleCount * 3);
+                for (let i = 0; i < this.particleCount; i++) {
+                    const i3 = i * 3;
+                    const r = Math.pow(Math.random(), 0.5) * 8;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1) * 0.35;
+                    arr[i3] = r * Math.sin(phi) * Math.cos(theta);
+                    arr[i3 + 1] = r * Math.cos(phi) - 2.0;
+                    arr[i3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+                }
+                return arr;
+            }
+
+            generateRoots() {
+                const arr = new Float32Array(this.particleCount * 3);
+                for (let i = 0; i < this.particleCount; i++) {
+                    const i3 = i * 3;
+                    const angle = Math.random() * Math.PI * 2;
+                    const y = (Math.random() - 0.5) * 16;
+                    const radius = (0.15 + Math.random() * 0.4) * (1.5 + Math.cos(y * 0.3));
+                    arr[i3] = Math.cos(angle + y * 0.5) * radius;
+                    arr[i3 + 1] = y + 2.0;
+                    arr[i3 + 2] = Math.sin(angle + y * 0.5) * radius;
+                }
+                return arr;
+            }
+
+            generateHelix() {
+                const arr = new Float32Array(this.particleCount * 3);
+                const helixParticles = Math.floor(this.particleCount * 0.85);
+                for (let i = 0; i < this.particleCount; i++) {
+                    const i3 = i * 3;
+                    if (i < helixParticles) {
+                        const t = (i / helixParticles) * 24 - 12;
+                        const spiral = i % 2 === 0 ? 0 : Math.PI;
+                        const radius = 1.8;
+                        arr[i3] = Math.cos(t * 1.5 + spiral) * radius;
+                        arr[i3 + 1] = t;
+                        arr[i3 + 2] = Math.sin(t * 1.5 + spiral) * radius;
+                    } else {
+                        const t = Math.random() * 24 - 12;
+                        const lerp = Math.random();
+                        const radius = 1.8;
+                        const x1 = Math.cos(t * 1.5) * radius;
+                        const z1 = Math.sin(t * 1.5) * radius;
+                        const x2 = Math.cos(t * 1.5 + Math.PI) * radius;
+                        const z2 = Math.sin(t * 1.5 + Math.PI) * radius;
+                        arr[i3] = x1 + (x2 - x1) * lerp;
+                        arr[i3 + 1] = t;
+                        arr[i3 + 2] = z1 + (z2 - z1) * lerp;
+                    }
+                }
+                return arr;
+            }
+
+            generateFlow() {
+                const arr = new Float32Array(this.particleCount * 3);
+                for (let i = 0; i < this.particleCount; i++) {
+                    const i3 = i * 3;
+                    const x = (Math.random() - 0.5) * 20;
+                    const z = (Math.random() - 0.5) * 12;
+                    const y = Math.sin(x * 0.4) * Math.cos(z * 0.4) * 2.0;
+                    arr[i3] = x;
+                    arr[i3 + 1] = y;
+                    arr[i3 + 2] = z;
+                }
+                return arr;
+            }
+
+            generateStardust() {
+                const arr = new Float32Array(this.particleCount * 3);
+                for (let i = 0; i < this.particleCount; i++) {
+                    const i3 = i * 3;
+                    arr[i3] = (Math.random() - 0.5) * 50;
+                    arr[i3 + 1] = (Math.random() - 0.5) * 50;
+                    arr[i3 + 2] = (Math.random() - 0.5) * 40 - 20;
+                }
+                return arr;
+            }
+
+            initParticles() {
+                this.geometry = new THREE.BufferGeometry();
+                
+                const pos1 = this.generateCanopy();
+                const pos2 = this.generateRoots();
+                const pos3 = this.generateHelix();
+                const pos4 = this.generateFlow();
+                const posStars = this.generateStardust();
+                
+                const isStardust = new Float32Array(this.particleCount);
+                for(let i=0; i<this.particleCount; i++) {
+                    isStardust[i] = i < this.stardustCount ? 1.0 : 0.0;
+                }
+
+                this.geometry.setAttribute('position', new THREE.BufferAttribute(posStars, 3));
+                this.geometry.setAttribute('aPositionShape1', new THREE.BufferAttribute(pos1, 3));
+                this.geometry.setAttribute('aPositionShape2', new THREE.BufferAttribute(pos2, 3));
+                this.geometry.setAttribute('aPositionShape3', new THREE.BufferAttribute(pos3, 3));
+                this.geometry.setAttribute('aPositionShape4', new THREE.BufferAttribute(pos4, 3));
+                this.geometry.setAttribute('aIsStardust', new THREE.BufferAttribute(isStardust, 1));
+
+                this.material = new THREE.ShaderMaterial({
+                    vertexShader: document.getElementById('vertexShader').textContent,
+                    fragmentShader: document.getElementById('fragmentShader').textContent,
+                    uniforms: {
+                        uProgress1: { value: 0 },
+                        uProgress2: { value: 0 },
+                        uProgress3: { value: 0 },
+                        uTime: { value: 0 },
+                        uMouse: { value: new THREE.Vector2(0, 0) },
+                        uPixelRatio: { value: this.renderer.getPixelRatio() },
+                        uScrollVelocity: { value: 0 }
+                    },
+                    transparent: true,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending
+                });
+
+                this.points = new THREE.Points(this.geometry, this.material);
+                this.scene.add(this.points);
+            }
+
+            initScroll() {
+                gsap.registerPlugin(ScrollTrigger);
+
+                // Text section animations
+                gsap.utils.toArray('.section-content').forEach((el) => {
+                    gsap.to(el, {
+                        opacity: 1, y: 0, duration: 1.5,
+                        scrollTrigger: {
+                            trigger: el,
+                            start: "top 85%",
+                            end: "bottom 15%",
+                            toggleActions: "play reverse play reverse"
+                        }
+                    });
+                });
+
+                // Main Timeline with heavy scrubbing
+                const tl = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: "#content",
+                        start: "top top",
+                        end: "bottom bottom",
+                        scrub: 3.0 // High inertia for cinematic feel
+                    }
+                });
+
+                tl.to(this.material.uniforms.uProgress1, { value: 1, ease: "none" }, 0);
+                tl.to(this.material.uniforms.uProgress2, { value: 1, ease: "none" }, 1);
+                tl.to(this.material.uniforms.uProgress3, { value: 1, ease: "none" }, 2);
+
+                // Camera zoom orchestration
+                tl.to(this.camera.position, { z: 12, ease: "power1.inOut" }, 0); // Canopy zoom out
+                tl.to(this.camera.position, { z: 6, ease: "power1.inOut" }, 1);  // Helix zoom in
+                tl.to(this.camera.position, { z: 10, ease: "power1.inOut" }, 2); // Flow zoom out
+            }
+
+            initEvents() {
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                window.addEventListener('mousemove', (e) => {
+                    this.targetMouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+                    this.targetMouse.y = -(e.clientY / window.innerHeight - 0.5) * 2;
+                });
+
+                window.addEventListener('scroll', () => {
+                    const currentY = window.scrollY;
+                    this.scrollSpeed = currentY - this.lastScrollY;
+                    this.lastScrollY = currentY;
+                });
+            }
+
+            animate() {
+                requestAnimationFrame(this.animate.bind(this));
+                const time = performance.now() * 0.001;
+                
+                this.material.uniforms.uTime.value = time;
+                this.material.uniforms.uScrollVelocity.value += (this.scrollSpeed - this.material.uniforms.uScrollVelocity.value) * 0.1;
+                this.scrollSpeed *= 0.9; // Decay
+
+                this.mouse.x += (this.targetMouse.x - this.mouse.x) * 0.05;
+                this.mouse.y += (this.targetMouse.y - this.mouse.y) * 0.05;
+                this.material.uniforms.uMouse.value.copy(this.mouse);
+
+                this.points.rotation.y = time * 0.06;
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => new MonumentalJourney());
+    </script>
+</body>
+</html>
